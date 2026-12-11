@@ -31,6 +31,8 @@ enum { MICRO_AUDIO_AUTO = 0, MICRO_AUDIO_HDMI, MICRO_AUDIO_I2S, MICRO_AUDIO_PWM,
 
 void audio_init(int out, int volume);
 void audio_switch(int out);
+/* From the input poll: after DEL at power-on (DVI), the sound off HDMI */
+void audio_dvi_check(void);
 bool audio_available(int out);
 const char *audio_name(void);      /* frank-sdk's name of the output in use */
 void audio_set_volume(int volume); /* 0..10 */

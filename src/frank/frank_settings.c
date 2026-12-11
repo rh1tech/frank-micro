@@ -51,10 +51,7 @@ static void defaults(void) {
     g_frank_settings.voffset = 8;
     g_frank_settings.sound = 1;
     g_frank_settings.volume = 8;
-    g_frank_settings.audio = MICRO_AUDIO_AUTO;
-#if !FRANK_VIDEO_OUT_VGA && !FRANK_VIDEO_OUT_COMPOSITE && !FRANK_VIDEO_HDMI_MURM
-    g_frank_settings.audio = MICRO_AUDIO_HDMI;
-#endif
+    g_frank_settings.audio = MICRO_AUDIO_AUTO;   /* the board's DAC: the picture plain DVI, which every monitor shows */
     g_frank_settings.gamepad = MICRO_PAD_ZX;
     g_frank_settings.limit_speed = 1;
     snprintf(g_frank_settings.dir, sizeof(g_frank_settings.dir), MICRO_DISK_DIR);

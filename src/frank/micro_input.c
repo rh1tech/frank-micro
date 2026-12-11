@@ -253,8 +253,11 @@ static void pads_poll(void) {
     pad_bbc_held = a;
 }
 
+void audio_dvi_check(void);   /* the audio module */
+
 void input_poll(void) {
     frank_input_poll();
+    audio_dvi_check();   /* DEL at power-on: the sound off HDMI */
     frank_key_t ev;
     while (frank_input_key(&ev)) on_key(ev.key, ev.down, ev.modifiers);
 

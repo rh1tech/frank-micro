@@ -105,7 +105,7 @@ Up/Down move, Enter opens or runs, Left/Right change, Esc goes back, F12 closes.
 |---|---|
 | Machine | Model (Model B / Master 128: the board restarts), start MODE 0–7, BREAK, hard reset |
 | Drives | what is in each drive, boot drive 0, eject, autostart (off by default) |
-| Sound | output (Auto, HDMI, I2S DAC, PWM, and the codec/HAT outputs where the board has them), volume, sound chip, printer-port DAC |
+| Sound | output (Auto, the default; HDMI; I2S DAC; PWM; and the codec/HAT outputs where the board has them: the picture is plain DVI, which every monitor shows, until the output is HDMI, and Del held at power-on brings DVI back), volume, sound chip, printer-port DAC |
 | Display | monitor (colour, green, amber), fit (auto / manual), position |
 | Input | gamepad keys (off, cursor keys, Z X : /), CAPS LOCK / CTRL on A / S |
 | System | CPU clock (next start), speed (real / unlimited), restart board |
