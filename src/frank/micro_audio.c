@@ -13,6 +13,8 @@
 
 #include "frank/audio.h"
 #include "frank/platform.h"
+#include "frank/video.h"
+#include "frank_settings.h"
 #include "pico.h"
 #include "pico/stdlib.h"
 #include "pico/util/buffer.h"
@@ -234,3 +236,17 @@ void xip_stream_init(void) {}
 void xip_stream_dma_start(struct xip_stream_dma *dma) { if (dma) dma->state = COMPLETE; }
 void xip_stream_dma_cancel(struct xip_stream_dma *dma) { if (dma) dma->state = NONE; }
 void xip_stream_dma_poll(void) {}
+
+/* DEL held at power-on (frank-sdk: plain DVI this boot, no HDMI sound): a
+ * saved HDMI sound back to Auto, now and saved, so the next boots start in
+ * DVI too */
+void audio_dvi_check(void) {
+    static bool done;
+    if (done || !frank_video_dvi_forced()) return;
+    done = true;
+    if (g_frank_settings.audio != MICRO_AUDIO_HDMI) return;
+    g_frank_settings.audio = MICRO_AUDIO_AUTO;
+    audio_switch(MICRO_AUDIO_AUTO);
+    frank_settings_save();
+    printf("audio: DEL at power-on: auto, saved\n");
+}
