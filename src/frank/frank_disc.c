@@ -26,10 +26,6 @@
 
 #include "frank_disc.h"
 
-#ifndef FRANK_DEFAULT_DISC
-#define FRANK_DEFAULT_DISC "/micro/disk/PrinceOfPersia.ssd"
-#endif
-
 /* ── FatFs-backed sector reader (one per drive) ───────────────────────────*/
 struct fatfs_drive {
     struct sector_read sr;
@@ -182,6 +178,12 @@ void frank_disc_eject(int drive) {
     printf("DISC: drive %d ejected\n", drive);
 }
 
+const char *frank_disc_path(int drive) {
+    if (drive < 0 || drive > 1 || !s_drv[drive].have_image || !s_drv[drive].path[0])
+        return NULL;
+    return s_drv[drive].path;
+}
+
 const char *frank_disc_name(int drive) {
     if (drive < 0 || drive > 1 || !s_drv[drive].have_image || !s_drv[drive].path[0])
         return NULL;
@@ -203,27 +205,14 @@ void frank_disc_request_boot(void) {
 }
 
 /* Called by b-em's main() once initialisation is complete. */
-void frank_post_init(void) { /* disc mounting happens in the run loop */ }
-
-/* Open the autoboot disc image at boot (SD mounted, no emulation yet). */
-void frank_disc_preload(void) {
-    const char *path = FRANK_DEFAULT_DISC;
-    FILINFO fi;
-    if (f_stat(path, &fi) != FR_OK) {
-        printf("DISC: default '%s' not present (OK)\n", path);
-        return;
-    }
-    if (frank_disc_mount(0, path) == 0) {
-        /* Arm the SHIFT-BREAK autoboot once emulation is running. */
-        s_boot_frame = 0;
-        s_phase = 0;
-    }
-}
+void frank_post_init(void) { /* disc mounting happens on the first frame */ }
 
 void frank_disc_autoboot_tick(void) {
     extern void key_down(int code);
     extern void key_up(int code);
     extern void m6502_reset(void);
+    extern void video_reset(void);
+    extern void wd1770_reset(void);
 
     if (s_phase >= 3) return;
     s_boot_frame++;
@@ -233,6 +222,8 @@ void frank_disc_autoboot_tick(void) {
         m6502_reset();
         s_shift_release_frame = s_boot_frame + 75;
         printf("DISC: SHIFT-BREAK\n");
+        video_reset();
+        wd1770_reset();
         s_phase = 2;
     } else if (s_phase == 2 && s_boot_frame >= s_shift_release_frame) {
         key_up(215 /* LSHIFT */);

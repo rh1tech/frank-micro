@@ -13,11 +13,6 @@
 extern "C" {
 #endif
 
-/* Read the default disc image from the SD card into the drive-0 streamer
- * (call at boot, after the SD card is mounted, before starting the emulator).
- * Also arms the SHIFT-BREAK autoboot. */
-void frank_disc_preload(void);
-
 /* Per-frame autoboot driver (SHIFT-BREAK); call once per frame. */
 void frank_disc_autoboot_tick(void);
 
@@ -26,6 +21,9 @@ int frank_disc_mount(int drive, const char *path);
 
 /* Eject the disc from `drive` (0 or 1). */
 void frank_disc_eject(int drive);
+
+/* Full path of the disc mounted in `drive`, or NULL if empty. */
+const char *frank_disc_path(int drive);
 
 /* Basename of the disc mounted in `drive`, or NULL if empty. */
 const char *frank_disc_name(int drive);

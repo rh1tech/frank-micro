@@ -331,9 +331,21 @@ static inline void inline_mode7_thing(struct aligned_8_pixels *dest, const struc
 #define black_aligned_8_pixels ((struct aligned_8_pixels *)&mode7_chars[0])
 #define zeros16 ((const uint8_t *)&mode7_chars[0])
 
+#if FRANK_INDEX_PIXELS
+/* frank: the rows hold the BBC's colour numbers (bit 0 red, 1 green, 2
+ * blue), not RGB555; frank_gui.c narrows them to the 8-bit framebuffer */
+static inline uint32_t makecol(uint red, uint green, uint blue) {
+    return (red >= 128 ? 1u : 0u) | (green >= 128 ? 2u : 0u) | (blue >= 128 ? 4u : 0u);
+}
+/* frank: per teletext cell of the line being drawn, its background colour
+ * and whether it shows mosaic graphics (frank_gui.c widens 6 columns to 8) */
+uint8_t frank_tt_bg[40];
+uint8_t frank_tt_gfx[40];
+#else
 static inline uint32_t makecol(uint red, uint green, uint blue) {
     return PICO_SCANVIDEO_PIXEL_FROM_RGB8(red, green, blue);
 }
+#endif
 
 static inline int get_freq_factor() {
     //return f = state.ula_mode + (state.ula_ctrl & 0x10 ? 0u : 1u);
@@ -512,14 +524,22 @@ const struct aligned_8_pixels *gen_cursor_tile8(int offset) {
             if (state.crtc_mode != LOW_FREQ) {
                 uint32_t *p32 = (uint32_t *) p;
                 uint32_t *t32 = (uint32_t *) (current_scanline_pixels + x);
+#if FRANK_INDEX_PIXELS
+                uint32_t invert = warble ? 5u : 7u;
+#else
                 uint32_t invert = PICO_SCANVIDEO_PIXEL_FROM_RGB8(255, warble ? 0 : 255, 255);
+#endif
                 invert |= invert << 16u;
                 p32[0] = t32[0] ^ invert;
                 p32[1] = t32[1] ^ invert;
                 p32[2] = t32[2] ^ invert;
                 p32[3] = t32[3] ^ invert;
             } else {
+#if FRANK_INDEX_PIXELS
+                uint16_t invert = 7u;
+#else
                 uint16_t invert = PICO_SCANVIDEO_PIXEL_FROM_RGB8(255, 255, 255);
+#endif
                 uint16_t *t = current_scanline_pixels + x;
                 p[0] = t[0] ^ invert;
                 p[1] = t[2] ^ invert;
@@ -646,7 +666,11 @@ static void set_all_tiles_dirty() {
 
 void nula_default_palette(void) {
     for (int i = 0; i < 16; i++) {
+#if FRANK_INDEX_PIXELS
+        nula_collook[i] = (uint16_t)(i & 7);
+#else
         nula_collook[i] = PICO_SCANVIDEO_PIXEL_FROM_RGB8((i & 1) * 0xff, ((i >> 1) & 1) * 0xff, ((i >> 2) & 1) * 0xff);
+#endif
     }
     mode7.need_new_lookup = 1;
     set_all_tiles_dirty();
@@ -665,6 +689,14 @@ static __noinline void mode7_gen_nula_lookup(void) {
     }
 #endif
 
+#if FRANK_INDEX_PIXELS
+    for (fg_ix = 0; fg_ix < 8; fg_ix++)
+        for (bg_ix = 0; bg_ix < 8; bg_ix++)
+            for (int i = 0; i < count_of(grey_pixels); i++)
+                mode7_pixels[fg_ix][bg_ix][i] = grey_pixels[i] >= 8 ? nula_collook[fg_ix] : nula_collook[bg_ix];
+    mode7.need_new_lookup = 0;
+    return;
+#endif
     for (fg_ix = 0; fg_ix < 8; fg_ix++) {
         fg_pix = nula_collook[fg_ix];
         fg_red = PICO_SCANVIDEO_R5_FROM_PIXEL(fg_pix);
@@ -939,6 +971,17 @@ static void __time_critical_func(draw_bytes_teletext)(const uint8_t *dat_ptr, in
                                 mode7.pixels_for_fg_bg + mode7_px[intl1][t + 1]);
 
                         DEBUG_PINS_SET(teletext, 2);
+#if FRANK_INDEX_PIXELS
+                        /* frank: one field only (the one shown), and what the
+                         * cell is, for the 6-to-8 column widening */
+                        if (x < 640) {
+                            frank_tt_bg[x >> 4] = (uint8_t)nula_collook[mode7.bg & 7];
+                            frank_tt_gfx[x >> 4] = mode7_px[0] != mode7_chars;
+                        }
+                        if (!current_scanline_pixels2) {
+                            inline_mode7_thing(pix, pixels, pixels2);
+                        } else
+#endif
                         // ok to draw nothing when this is not set, as we are only called when in non interlaced mode 7 mode,
                         // and this is only null during brief mode change races
                         if (current_scanline_pixels2) {
@@ -1355,6 +1398,9 @@ static_if_display_wire void __time_critical_func(effect_ula_write)(uint addr, ui
 }
 
 int avg_color(int col, int col2) {
+#if FRANK_INDEX_PIXELS
+    return col;
+#endif
     int r = (PICO_SCANVIDEO_R5_FROM_PIXEL(col) + PICO_SCANVIDEO_R5_FROM_PIXEL(col2)) / 2;
     int g = (PICO_SCANVIDEO_G5_FROM_PIXEL(col) + PICO_SCANVIDEO_G5_FROM_PIXEL(col2)) / 2;
     int b = (PICO_SCANVIDEO_B5_FROM_PIXEL(col) + PICO_SCANVIDEO_B5_FROM_PIXEL(col2)) / 2;
@@ -1750,6 +1796,13 @@ static void blank_scanline(enum debug_scanline_type type) {
     draw_menu_foreground(scanline_buffer);
 #endif
 #else
+#if FRANK_INDEX_PIXELS
+    {
+        /* frank: a line the CRTC did not display (the picture's extent) */
+        extern bool frank_line_blank;
+        frank_line_blank = true;
+    }
+#endif
     if (scanline_buffer->row0) {
         memset(scanline_buffer->row0, 0, 640 * 2);
     }

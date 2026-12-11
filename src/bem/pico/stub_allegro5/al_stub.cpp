@@ -710,6 +710,7 @@ void al_wait_for_event(ALLEGRO_EVENT_QUEUE *,
     /* frank: emulation-speed measurement (one call == one 50Hz frame). */
     frank_perf_tick();
 #define KEY_TIMEOUT 50
+#ifndef FRANK_MAIN   /* frank: keys come from frank-sdk's inputs; some boards have no default UART */
     if (uart_is_readable(uart_default)) {
         char c = uart_getc(uart_default);
         if (c == 26 && uart_is_readable_within_us(uart_default, KEY_TIMEOUT)) {
@@ -745,6 +746,7 @@ void al_wait_for_event(ALLEGRO_EVENT_QUEUE *,
             }
         }
     }
+#endif /* FRANK_MAIN */
 #endif
 
     if (!pause_events()) {
