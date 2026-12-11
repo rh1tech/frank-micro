@@ -6,153 +6,57 @@
 # https://github.com/rh1tech/frank-micro
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
+# Build every release firmware into release/: ./release.sh [VERSION]
+#   release/<board>_frank-micro_<output>_<MHz>_<A_BB>.uf2
+# HDMI on every frank-sdk board with a picture, VGA on M1, M2 and PC, each at
+# 252 and 504 MHz; composite on M2 at 504 MHz. 378 MHz is a setting (F12),
+# not an image. Release builds take USB as the keyboard/gamepad host (no USB
+# console; build.sh's "hid").
 #
-# Release builds are produced with USB HID enabled (USB keyboard/gamepad,
-# no USB serial console).  Build matrix:
-#   m2p2_frank-micro_*_hdmi-pio-audio.uf2   (M2, HDMI audio + PIO HDMI)
-#   m2p2_frank-micro_*_hdmi-pio.uf2         (M2, PIO HDMI/VGA + I2S audio)
-#   m2p2_frank-micro_*_composite.uf2        (M2, composite PAL/NTSC TV + I2S audio)
-#   m1p2_frank-micro_*_hdmi-pio-audio.uf2   (M1, HDMI audio + PIO HDMI)
-#   m1p2_frank-micro_*_hdmi-pio.uf2         (M1, PIO HDMI/VGA + I2S audio)
-#   m1p2_frank-micro_*_composite.uf2        (M1, composite PAL/NTSC TV + I2S audio)
-#   z0p2_frank-micro_*_hdmi-pio-audio.uf2   (Z0, HDMI audio + PIO HDMI)
-#   z0p2_frank-micro_*_hdmi-pio.uf2         (Z0, PIO HDMI/VGA + I2S audio)
-# (Composite TV is software-timed and not wired on Z0, so it is omitted there.)
-#
-set -e
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$root"
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR"
-
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-CYAN='\033[0;36m'
-NC='\033[0m'
-
-# Build matrix: "platform:prefix:video_suffix:hdmi_driver"
-BUILD_MATRIX=(
-    "m2:m2p2_:hdmi-pio-audio:HDMI_PIO_AUDIO"
-    "m2:m2p2_:hdmi-pio:HDMI_PIO"
-    "m2:m2p2_:composite:COMPOSITE"
-    "m1:m1p2_:hdmi-pio-audio:HDMI_PIO_AUDIO"
-    "m1:m1p2_:hdmi-pio:HDMI_PIO"
-    "m1:m1p2_:composite:COMPOSITE"
-    "z0:z0p2_:hdmi-pio-audio:HDMI_PIO_AUDIO"
-    "z0:z0p2_:hdmi-pio:HDMI_PIO"
-)
-
-VERSION_FILE="version.txt"
-
-if [[ -f "$VERSION_FILE" ]]; then
-    read -r LAST_MAJOR LAST_MINOR < "$VERSION_FILE"
+read -r last_major last_minor < version.txt || { last_major=1; last_minor=0; }
+next_minor=$((10#$last_minor + 1)); next_major=$last_major
+if ((next_minor >= 100)); then next_major=$((next_major + 1)); next_minor=0; fi
+default="${next_major}.$(printf '%02d' $next_minor)"
+if [[ -n "${1:-}" ]]; then
+    version="$1"
 else
-    LAST_MAJOR=1
-    LAST_MINOR=0
+    read -p "Version [default: $default]: " version
+    version=${version:-$default}
 fi
+[[ "$version" =~ ^[0-9]+\.[0-9]+$ ]] || { echo "version: MAJOR.MINOR" >&2; exit 1; }
+major=$((10#${version%%.*})); minor=$((10#${version##*.}))
+printf '%d %02d\n' "$major" "$minor" > version.txt
+tag="${major}_$(printf '%02d' $minor)"
 
-NEXT_MINOR=$((LAST_MINOR + 1))
-NEXT_MAJOR=$LAST_MAJOR
-if [[ $NEXT_MINOR -ge 100 ]]; then
-    NEXT_MAJOR=$((NEXT_MAJOR + 1))
-    NEXT_MINOR=0
-fi
+configs=()
+for mhz in 252 504; do
+    for board in M1 M2 NA NB FZ FN Z0 PC AF OL; do configs+=("$board hdmi $mhz"); done
+    configs+=("M1 vga $mhz" "M2 vga $mhz" "PC vga $mhz")
+done
+configs+=("M2 composite 504")
 
-echo ""
-echo -e "${CYAN}┌─────────────────────────────────────────────────────────────────┐${NC}"
-echo -e "${CYAN}│                   FRANK MICRO Release Builder                   │${NC}"
-echo -e "${CYAN}└─────────────────────────────────────────────────────────────────┘${NC}"
-echo ""
-echo -e "Last version: ${YELLOW}${LAST_MAJOR}.$(printf '%02d' $LAST_MINOR)${NC}"
-echo -e "Variants: ${CYAN}${#BUILD_MATRIX[@]}${NC} (m2x3, m1x3, z0x2)"
-echo ""
-
-DEFAULT_VERSION="${NEXT_MAJOR}.$(printf '%02d' $NEXT_MINOR)"
-if [[ -n "$1" ]]; then
-    INPUT_VERSION="$1"
-    echo -e "Version (from command line): ${CYAN}${INPUT_VERSION}${NC}"
-else
-    read -p "Enter version [default: $DEFAULT_VERSION]: " INPUT_VERSION
-    INPUT_VERSION=${INPUT_VERSION:-$DEFAULT_VERSION}
-fi
-
-if [[ "$INPUT_VERSION" == *"."* ]]; then
-    MAJOR="${INPUT_VERSION%%.*}"
-    MINOR="${INPUT_VERSION##*.}"
-else
-    read -r MAJOR MINOR <<< "$INPUT_VERSION"
-fi
-
-MINOR=$((10#$MINOR))
-MAJOR=$((10#$MAJOR))
-VERSION="${MAJOR}_$(printf '%02d' $MINOR)"
-
-echo -e "${GREEN}Building release version: ${MAJOR}.$(printf '%02d' $MINOR)${NC}"
-printf '%d %02d\n' "$MAJOR" "$MINOR" > "$VERSION_FILE"
-
-RELEASE_DIR="$SCRIPT_DIR/release"
-mkdir -p "$RELEASE_DIR"
-
-SUCCEEDED=()
-FAILED=()
-
-for ENTRY in "${BUILD_MATRIX[@]}"; do
-    IFS=':' read -r PLAT PREFIX VIDEO_SUFFIX DRIVER <<< "$ENTRY"
-    LABEL="${PREFIX}${VIDEO_SUFFIX}"
-    OUTPUT_NAME="${PREFIX}frank-micro_${VERSION}_${VIDEO_SUFFIX}.uf2"
-
-    echo ""
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo -e "${CYAN}Building: $OUTPUT_NAME${NC}"
-    echo ""
-
-    rm -rf build
-    mkdir build
-    cd build
-
-    if cmake .. \
-        -DPICO_PLATFORM=rp2350 \
-        -DPLATFORM="$PLAT" \
-        -DHDMI_DRIVER="$DRIVER" \
-        -DUSB_HID_ENABLED=ON \
-        > /dev/null 2>&1 && \
-       make -j$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4) > /dev/null 2>&1; then
-        if [[ -f "frank-micro.uf2" ]]; then
-            cp "frank-micro.uf2" "$RELEASE_DIR/$OUTPUT_NAME"
-            echo -e "  ${GREEN}✓ $LABEL${NC} → release/$OUTPUT_NAME"
-            SUCCEEDED+=("$OUTPUT_NAME")
-        else
-            echo -e "  ${RED}✗ UF2 not found${NC}"
-            FAILED+=("$LABEL")
-        fi
+mkdir -p release
+failed=()
+for config in "${configs[@]}"; do
+    read -r board video mhz <<< "$config"
+    b=$(echo "$board" | tr A-Z a-z)
+    echo "=== $board $video $mhz"
+    if log=$(CLEAN=1 ./build.sh "$board" hid -DFRANK_VIDEO_OUT="$video" -DMICRO_MHZ="$mhz" 2>&1); then
+        uf2=$(printf '%s\n' "$log" | sed -n 's/^\(build\/.*\.uf2\): text.*/\1/p' | tail -1)
+        out="release/${b}_frank-micro_${video}_${mhz}_${tag}.uf2"
+        cp "$uf2" "$out"
+        echo "    $out"
     else
-        echo -e "  ${RED}✗ Build failed${NC}"
-        FAILED+=("$LABEL")
+        printf '%s\n' "$log" | tail -20
+        failed+=("$config")
     fi
-
-    cd "$SCRIPT_DIR"
 done
-
-rm -rf build
-
-echo ""
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-
-if [[ ${#SUCCEEDED[@]} -gt 0 ]]; then
-    echo -e "${GREEN}Succeeded: ${SUCCEEDED[*]}${NC}"
-fi
-if [[ ${#FAILED[@]} -gt 0 ]]; then
-    echo -e "${RED}Failed: ${FAILED[*]}${NC}"
-fi
-
-echo ""
-echo "Release files:"
-for FNAME in "${SUCCEEDED[@]}"; do
-    ls -la "$RELEASE_DIR/$FNAME" 2>/dev/null | awk '{printf "  %-55s (%s bytes)\n", $9, $5}'
-done
-echo ""
-echo -e "Version: ${CYAN}${MAJOR}.$(printf '%02d' $MINOR)${NC}"
-
-if [[ ${#FAILED[@]} -gt 0 ]]; then
-    echo -e "${YELLOW}Warning: ${#FAILED[@]} variant(s) failed to build${NC}"
+ls -l release/*_"${tag}".uf2
+if ((${#failed[@]})); then
+    echo "Failed: ${failed[*]}" >&2
+    exit 1
 fi

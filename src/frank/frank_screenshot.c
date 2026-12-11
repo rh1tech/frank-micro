@@ -18,8 +18,8 @@
 #include <stdbool.h>
 
 #include "ff.h"               /* FatFs */
-#include "HDMI.h"             /* graphics_get_palette() */
-#include "board_config.h"     /* MICRO_FB_WIDTH / MICRO_FB_HEIGHT */
+#include "micro_video.h"            /* mv_get_palette(), FB_W, FB_H */
+
 #include "frank_screenshot.h"
 
 volatile bool g_frank_screenshot_pending = false;
@@ -34,7 +34,7 @@ int frank_screenshot_save(const uint8_t *fb) {
     /* On first call, scan the directory to find the highest existing number. */
     if (screenshot_counter < 0) {
         screenshot_counter = 0;
-        DIR dir;
+        FFDIR dir;
         FILINFO fi;
         if (f_opendir(&dir, "/micro/screenshot") == FR_OK) {
             while (f_readdir(&dir, &fi) == FR_OK && fi.fname[0]) {
@@ -58,8 +58,8 @@ int frank_screenshot_save(const uint8_t *fb) {
 
     f_mkdir("/micro/screenshot");
 
-    const int W = MICRO_FB_WIDTH;   /* 320 */
-    const int H = MICRO_FB_HEIGHT;  /* 256 */
+    const int W = FB_W;   /* 320 */
+    const int H = FB_H;  /* 256 */
     const int row_bytes = (W + 3) & ~3;
     const uint32_t palette_size    = 256 * 4;
     const uint32_t pixel_offset    = 14 + 40 + palette_size;
@@ -87,14 +87,14 @@ int frank_screenshot_save(const uint8_t *fb) {
     f_write(&f, hdr, 54, &bw);
 
     /* Palette: read the authoritative RGB888 from the display driver via
-     * graphics_get_palette().  Write 32 entries at a time (128-byte chunks). */
+     * mv_get_palette().  Write 32 entries at a time (128-byte chunks). */
     uint8_t pal4[128];
     for (int chunk = 0; chunk < 8; chunk++) {
         memset(pal4, 0, sizeof(pal4));
         int base = chunk * 32;
         for (int i = 0; i < 32; i++) {
             int idx = base + i;
-            uint32_t rgb = graphics_get_palette((uint8_t)idx);
+            uint32_t rgb = mv_get_palette((uint8_t)idx);
             pal4[i * 4 + 0] = (uint8_t)(rgb & 0xFF);         /* B */
             pal4[i * 4 + 1] = (uint8_t)((rgb >> 8) & 0xFF);  /* G */
             pal4[i * 4 + 2] = (uint8_t)((rgb >> 16) & 0xFF); /* R */
