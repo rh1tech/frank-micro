@@ -65,3 +65,6 @@ disc_old.c
 disc.c_edsk
 capture/
 .vscode/
+
+# The menus rendered on the desktop (tools/host_render.sh)
+build-*/

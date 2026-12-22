@@ -228,6 +228,13 @@ static int dirty_tile_count;
 #endif
 
 #define PPS_VALID_LINE_COUNT 128
+/* frank-micro: the menus' screen borrows it while they are shown
+ * (src/frank/micro_mem.c) */
+uint8_t *frank_mode7_pixels(size_t *n) {
+    *n = sizeof(mode7_pixels);
+    return (uint8_t *)mode7_pixels;
+}
+
 #if PIXELATED_PAUSE
 uint32_t * const pps_work_area = (uint32_t *)mode7_pixels;
 #if 0 // argh older gcc versions suck!

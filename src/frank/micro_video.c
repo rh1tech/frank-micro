@@ -14,6 +14,8 @@
 
 #include <string.h>
 
+#include "micro_mem.h"
+
 #include "frank/platform.h"
 #include "frank/video.h"
 #include "pico/stdlib.h"
@@ -92,7 +94,28 @@ static const uint32_t bbc_rgb[8] = {
     0x000000, 0xFF0000, 0x00FF00, 0xFFFF00, 0x0000FF, 0xFF00FF, 0x00FFFF, 0xFFFFFF,
 };
 
+/* the menus' 640x480: their rows are micro_mem.c's; an output without
+ * 640x480 shows them halved, each pixel the brightest of its 2x2 */
+#define UI_W 640
+#define UI_H 480
+static volatile bool ui_on, ui_half;
+static uint8_t ui_lum[256];
+static uint8_t half_row[2][UI_W / 2] __attribute__((aligned(4)));
+
 static const uint8_t *__not_in_flash_func(row_cb)(uint32_t row) {
+    if (ui_on) {
+        if (!ui_half) return row < UI_H ? micro_mem_row((int)row) : NULL;
+        if (row >= UI_H / 2) return NULL;
+        const uint8_t *a = micro_mem_row(2 * (int)row), *b = micro_mem_row(2 * (int)row + 1);
+        uint8_t *d = half_row[row & 1];
+        for (int x = 0; x < UI_W / 2; x++, a += 2, b += 2) {
+            uint8_t p = a[0], q = a[1], r = b[0], t = b[1];
+            if (ui_lum[q] > ui_lum[p]) p = q;
+            if (ui_lum[t] > ui_lum[r]) r = t;
+            d[x] = ui_lum[r] > ui_lum[p] ? r : p;
+        }
+        return d;
+    }
     return screen_mem[front] + rowmap[map_sel][row] * FB_W;
 }
 
@@ -147,7 +170,68 @@ uint32_t mv_get_palette(uint8_t index) {
 }
 
 void mv_palette_commit(void) {
-    frank_video_set_palette(rgb, 3);
+    if (!ui_on) frank_video_set_palette(rgb, 3);
+}
+
+/* ---- the menus' 640x480 ---- */
+
+bool mv_set_menus(bool on) {
+    if (on == ui_on) return true;
+    static const uint8_t black[256 * 3];
+    frank_video_set_palette(black, 3);
+    mv_wait_vsync();
+    bool half = false;
+    if (!frank_video_set_mode(on ? UI_W : FRANK_VIDEO_W, on ? UI_H : FRANK_VIDEO_H)) {
+        if (!on || !frank_video_set_mode(FRANK_VIDEO_W, FRANK_VIDEO_H)) return false;
+        half = true;
+    }
+    ui_half = half;
+    ui_on = on;
+    mv_wait_vsync();
+    mv_wait_vsync();   /* PIO HDMI takes the mode at a frame's start: done with its tables */
+    if (!on) frank_video_set_palette(rgb, 3);
+    return true;
+}
+
+void mv_set_menus_rgb(const uint8_t *pal) {
+    for (int i = 0; i < 256; i++) {
+        const uint8_t *c = pal + i * 3;
+        ui_lum[i] = (uint8_t)((c[0] * 77 + c[1] * 150 + c[2] * 29) >> 8);
+    }
+    if (ui_on) frank_video_set_palette(pal, 3);
+}
+
+const uint8_t *mv_shot(int *stride) {
+    *stride = FB_W;
+    return micro_mem_aside(screen_mem[mv_front()] + rowmap[map_sel][0] * FB_W);
+}
+
+const uint8_t *mv_rgb(void) { return rgb; }
+
+bool mv_crt_available(void) {
+#if FRANK_VIDEO_CRT
+    return !strcmp(frank_video_backend(), "hstx");
+#else
+    return false;
+#endif
+}
+
+void mv_set_crt(int mode, int strength) {
+#if FRANK_VIDEO_CRT
+    if (mv_crt_available()) {
+        frank_video_set_crt(mode, strength);
+        mv_palette_commit();
+    }
+#else
+    (void)mode, (void)strength;
+#endif
+}
+
+/* PIO HDMI's 640x480 tables: the frames' tail, kept out of the menus' rows */
+void *frank_video_hires_memory(size_t n) {
+    size_t have = 0;
+    void *p = micro_mem_spare(&have);
+    return have >= n ? p : NULL;
 }
 
 static uint32_t through_monitor(uint32_t c, int monitor) {
@@ -180,7 +264,7 @@ void mv_wait_vsync(void) {
 const char *mv_output_name(void) {
 #if FRANK_VIDEO_OUT_VGA
     return "VGA";
-#elif FRANK_VIDEO_OUT_COMPOSITE
+#elif FRANK_VIDEO_OUT_COMPOSITE || FRANK_VIDEO_OUT_CVBS
     return "TV";
 #elif FRANK_VIDEO_HDMI_MURM
     return "DVI";
@@ -193,7 +277,7 @@ void mv_init(void) {
     memset(screen_mem, 0, sizeof(screen_mem));
     rebuild();
     frank_video_init();
-#if FRANK_VIDEO_OUT_COMPOSITE
+#if FRANK_VIDEO_OUT_COMPOSITE || FRANK_VIDEO_OUT_CVBS
     frank_video_set_composite_pal(true);   /* the BBC is a 50 Hz PAL machine */
 #endif
     frank_video_set_row_callback(row_cb);

@@ -19,13 +19,14 @@ Master MOS ROMs are embedded in flash, so no ROM files are needed on the card.
 
 | | |
 |---|---|
-| ![Welcome screen](screenshots/welcome.png) | ![Settings (F12)](screenshots/settings.png) |
-| ![Disc browser (F11)](screenshots/files.png) | ![Acorn MOS boot screen](screenshots/screen_1.jpg) |
+| ![Welcome screen](screenshots/welcome.png) | ![Disc browser (F11)](screenshots/files.png) |
+| ![The menu (F12)](screenshots/menu.png) | ![Settings](screenshots/settings.png) |
 | ![Prince of Persia](screenshots/screen_2.jpg) | ![Chuckie Egg](screenshots/screen_4.jpg) |
 
-The firmware's own screens look like the BBC's MODE 7: a teletext page in the eight
-teletext colours, the BBC's own character set (from the OS ROM), double-height headings,
-separated mosaic graphics and a Fastext bar of coloured keys.
+The firmware's own screens are 640x480 in 256 colours and look like the BBC's MODE 7: a
+teletext page, the SAA5050's letters (rounded as it rounds them) in double height for the
+headings, the choice in a yellow band, Fastext's red, green, yellow and cyan. The welcome
+screen is a BBC Micro with a Microvitec Cub on it, turning in wireframe.
 
 ## Boards
 
@@ -40,7 +41,8 @@ Every frank-sdk target with a picture. The board code is frank-sdk's:
 | `FZ` | FRANK Z0 | HDMI | TLV320, PCM5122 HAT, HDMI | PIO-USB |
 | `FN` | FRANK Nano | HDMI | HDMI | PIO-USB |
 | `Z0` | Waveshare RP2350-PiZero | HDMI (PIO) | PCM5122 HAT, I2S, PWM, HDMI | USB / PIO-USB, PS/2, NES |
-| `PC` | Olimex PICO-PC + Pico 2 | HDMI, VGA | PWM, HDMI | USB, PS/2, NES |
+| `PB` | FRANK PGA rev B (M2 pinout, one-pin composite) | HDMI, VGA, composite (one pin, 501 MHz) | I2S DAC, PWM, HDMI | USB, PS/2, NES |
+| `OP` | Olimex PICO-PC + Pico 2 (`PC` before frank-sdk renamed it) | HDMI, VGA | PWM, HDMI | USB, PS/2, NES |
 | `OL` | Olimex RP2350pc | HDMI | ES8311, HDMI | USB |
 | `AF` | Adafruit Fruit Jam | HDMI | TLV320, HDMI | PIO-USB |
 
@@ -76,40 +78,50 @@ Without a card the BBC still starts, to BASIC.
 | Key | Action |
 |---|---|
 | F11 | Disc browser |
-| F12 | Settings |
+| F12 | The menu (the settings are in it) |
 | F1 – F10 | BBC f0 – f9 |
 | Pause | BREAK (with SHIFT or CTRL held: SHIFT-BREAK, CTRL-BREAK) |
 | Ctrl+Alt+Del | Hard reset of the BBC |
 | Print Screen | Screenshot to `/micro/screenshot/BBC_NNNN.BMP` |
 | End | COPY |
 | ` | the `_` / `£` key |
-| Select + Start (gamepad) | Disc browser |
+| Select + Start or Home (gamepad) | The menu |
 
-The welcome screen stays eight seconds; any key starts the BBC at once.
+The welcome screen stays about seven seconds; any button starts the BBC at once (and keeps
+drive 0 from being booted at power-on).
 
 ### Disc browser (F11)
 
-The directory's disc images on the left, the two drives on the right. **Enter** on a disc
-puts it into the target drive; in drive 0 it is booted at once (SHIFT-BREAK). **M** mounts
-without booting, **0**/**1** or **Tab** choose the target drive, **E** empties it,
-**Del** deletes a file (after a request), **Backspace** goes up, a letter jumps to the
-name, **Esc** or **F11** closes. The directory and the discs in the drives are kept in
+The folder's disc images on the left; on the right the chosen one as the BBC would show it
+on a MODE 7 screen of its own: a DFS disc's `*CAT` (read from the image: its title, boot
+option and files), an ADFS disc's root, and how it starts. **Enter** (a pad's A) puts it
+into drive 0 and boots it (SHIFT-BREAK); **Insert** (X) puts it into drive 1. **Esc** (B)
+goes up a folder, and from the card's root back to the BBC; **F11** (Start) goes back from
+anywhere, **F12** to the menu; typing a name's first letters jumps to it. The directory and the discs in the drives are kept in
 `/micro/micro.ini`: the discs are back in the drives at power-on, and the BBC starts at BASIC unless **Drives → Autostart** is on.
 
-### Settings (F12)
+### The menu and the settings (F12)
 
-A list on the left, the chosen entry on the right with its choices and what it does.
-Up/Down move, Enter opens or runs, Left/Right change, Esc goes back, F12 closes.
+The menu over the paused BBC: resume, the disc browser, SHIFT-BREAK (boot drive 0), BREAK,
+a hard reset, Settings. In the settings the categories are on the left and their items on
+the right, each changed with Left/Right and put to work when the menu closes; saved to
+`/micro/micro.ini` then.
 
-| Group | Settings |
+| Category | Settings |
 |---|---|
-| Machine | Model (Model B / Master 128: the board restarts), start MODE 0–7, BREAK, hard reset |
-| Drives | what is in each drive, boot drive 0, eject, autostart (off by default) |
-| Sound | output (Auto, the default; HDMI; I2S DAC; PWM; and the codec/HAT outputs where the board has them: the picture is plain DVI, which every monitor shows, until the output is HDMI, and Del held at power-on brings DVI back), volume, sound chip, printer-port DAC |
-| Display | monitor (colour, green, amber), fit (auto / manual), position |
-| Input | gamepad keys (off, cursor keys, Z X : /), CAPS LOCK / CTRL on A / S |
-| System | CPU clock (next start), speed (real / unlimited), restart board |
-| Save settings | writes `/micro/micro.ini` |
+| Machine | Model (Model B / Master 128: the board restarts on leaving), start MODE 0–7 |
+| Drives | what is in each drive, eject, autostart (off by default) |
+| Picture | monitor (colour, green, amber), fit (auto / manual), position; the CRT look (scanlines or an aperture grille, HSTX HDMI) and how dark its lines |
+| Sound | output (Board, the default; HDMI; I2S DAC; PWM; and the codec/HAT outputs where the board has them: the picture is plain DVI, which every monitor shows, until the output is HDMI, and Del held at power-on brings DVI back), volume, sound chip, printer-port DAC |
+| Controls | gamepad keys (off, cursor keys, Z X : /), CAPS LOCK / CTRL on A / S |
+| System | CPU clock (next start: the board restarts on leaving), speed (real / unlimited), the welcome screen, the clocks running, the version |
+
+The menus' 640x480 screen takes 300 KB of SRAM, more than is free while the BBC runs: its
+rows are the emulator's own SRAM (the two frames, MODE 7's buffer, the BBC's RAM and its
+sideways RAM) and, for the rest, a block of the SRAM heap for as long as they are shown;
+the emulator's part is put aside in PSRAM meanwhile (`src/frank/micro_mem.c`). On an output
+without 640x480 (composite, VGA through DispHSTX) the menus are halved onto its 320x240.
+`tools/host_render.sh` renders them on the desktop (`SD=` a copy of the card).
 
 The BBC draws 256 lines; the output shows 240. **Fit: Auto** shows the lines the
 BBC actually displays: centred 1:1 when they fit (MODE 7's 250-line page loses nothing
@@ -138,7 +150,8 @@ cd frank-micro
 ./build.sh M2                              # bench build: USB CDC console, PS/2 + NES input
 ./build.sh M2 hid                          # release build: USB is the keyboard/gamepad host
 ./build.sh M2 hid -DMICRO_MHZ=504          # at 504 MHz
-./build.sh M2 hid -DFRANK_VIDEO_OUT=vga    # VGA (M1, M2, PC)
+./build.sh M2 hid -DFRANK_VIDEO_OUT=vga    # VGA (M1, M2, PB, OP)
+./build.sh PB hid -DFRANK_VIDEO_OUT=cvbs   # the one-pin composite (PB, 501 MHz)
 ./build.sh M2 hid -DFRANK_VIDEO_OUT=composite   # composite PAL (M2, 504 MHz)
 ./build.sh Z0 hid                          # another board
 ```

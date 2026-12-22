@@ -54,6 +54,8 @@ static void defaults(void) {
     g_frank_settings.audio = MICRO_AUDIO_AUTO;   /* the board's DAC: the picture plain DVI, which every monitor shows */
     g_frank_settings.gamepad = MICRO_PAD_ZX;
     g_frank_settings.limit_speed = 1;
+    g_frank_settings.crt_strength = 5;
+    g_frank_settings.welcome = 1;
     snprintf(g_frank_settings.dir, sizeof(g_frank_settings.dir), MICRO_DISK_DIR);
 }
 
@@ -107,6 +109,9 @@ static void load(void) {
          * default there) is not read: a disc never boots unless asked */
         else if (!strcmp(key, "autostart")) s->autostart = n != 0;
         else if (!strcmp(key, "cpu_mhz")) s->cpu_mhz = n;
+        else if (!strcmp(key, "crt")) s->crt = clampi(n, 0, 2);
+        else if (!strcmp(key, "crt_strength")) s->crt_strength = clampi(n, 0, 10);
+        else if (!strcmp(key, "welcome")) s->welcome = n != 0;
         else if (!strcmp(key, "clock_try")) clock_try = n != 0;
         else if (!strcmp(key, "audio")) {
             for (int k = 0; k < MICRO_AUDIO_COUNT; k++)
@@ -137,6 +142,7 @@ static bool write(bool try_mark) {
     f_printf(&f, "fit=%d\n", s->fit);
     f_printf(&f, "dac=%d\ngamepad=%d\ncaps_ctrl=%d\nlimit_speed=%d\nautostart=%d\ncpu_mhz=%d\n",
              s->dac, s->gamepad, s->caps_ctrl, s->limit_speed, s->autostart, s->cpu_mhz);
+    f_printf(&f, "crt=%d\ncrt_strength=%d\nwelcome=%d\n", s->crt, s->crt_strength, s->welcome);
     f_printf(&f, "disk_a=%s\ndisk_b=%s\ndir=%s\nclock_try=%d\n", s->disk_a, s->disk_b, s->dir, try_mark ? 1 : 0);
     return f_close(&f) == FR_OK;
 }
