@@ -54,6 +54,18 @@ int mv_voffset(void);
 void mv_frame_extent(int first, int last);
 /* A window is open: rows 8..247 shown 1:1, as the UI draws them. */
 void mv_set_ui(bool ui);
+/* The menus' 640x480 (on) or the BBC's picture (off), from a vertical blank
+ * through a black palette; their rows are micro_mem.c's. false: no menus. */
+bool mv_set_menus(bool on);
+/* the menus' 256 colours (RGB triplets), from the next vertical blank */
+void mv_set_menus_rgb(const uint8_t *rgb);
+/* The picture on screen (its first shown row; stride bytes a row), wherever
+ * it is (micro_mem.c), and the 256 colours it is shown in */
+const uint8_t *mv_shot(int *stride);
+const uint8_t *mv_rgb(void);
+/* The CRT look on the BBC's picture (frank-sdk's FRANK_CRT_*), HSTX HDMI */
+bool mv_crt_available(void);
+void mv_set_crt(int mode, int strength);
 
 /* One palette entry, staged; mv_palette_commit() loads them all from the
  * next vertical blank. */

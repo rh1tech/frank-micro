@@ -8,7 +8,7 @@
 #
 # Build every release firmware into release/: ./release.sh [VERSION]
 #   release/<board>_frank-micro_<output>_<MHz>_<A_BB>.uf2
-# HDMI on every frank-sdk board with a picture, VGA on M1, M2 and PC, each at
+# HDMI on every frank-sdk board with a picture, VGA on M1, M2, PB and OP, each at
 # 252 and 504 MHz; composite on M2 at 504 MHz. 378 MHz is a setting (F12),
 # not an image. Release builds take USB as the keyboard/gamepad host (no USB
 # console; build.sh's "hid").
@@ -34,10 +34,10 @@ tag="${major}_$(printf '%02d' $minor)"
 
 configs=()
 for mhz in 252 504; do
-    for board in M1 M2 NA NB FZ FN Z0 PC AF OL; do configs+=("$board hdmi $mhz"); done
-    configs+=("M1 vga $mhz" "M2 vga $mhz" "PC vga $mhz")
+    for board in M1 M2 PB NA NB FZ FN Z0 OP AF OL; do configs+=("$board hdmi $mhz"); done
+    configs+=("M1 vga $mhz" "M2 vga $mhz" "PB vga $mhz" "OP vga $mhz")
 done
-configs+=("M2 composite 504")
+configs+=("M2 composite 504" "PB cvbs 501")
 
 mkdir -p release
 failed=()

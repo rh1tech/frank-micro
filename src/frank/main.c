@@ -33,6 +33,7 @@
 #include "frank_settings.h"
 #include "hardware/clocks.h"
 #include "micro_input.h"
+#include "micro_mem.h"
 #include "pico/stdlib.h"
 #include "ui.h"
 #include "micro_video.h"
@@ -50,11 +51,21 @@ bool sd_card_ok;
 static uint32_t total_frames;
 static uint32_t fps_frames, fps_t0, fps_last;
 static uint64_t frame_start_us;            /* the end of the last pace */
+static bool welcome_start = true;          /* no button on the welcome screen: what starts at power-on starts */
 static uint32_t emu_us_sum, emu_us_max, emu_us_last_avg, emu_us_last_max;
 
 /* ---- the console's commands (~C name args~) ---- */
 
+/* The console is polled while the menus are shown, when the BBC's memory is
+ * their screen (micro_mem.c): the commands that reach into the BBC wait */
+static bool menus_up(void) {
+    if (!micro_mem_is_out()) return false;
+    printf("the menus are shown: close them first\n");
+    return true;
+}
+
 static void cmd_load(const char *a) {
+    if (menus_up()) return;
     if (!*a) {
         printf("load PATH: mount a disc image in drive 0 and SHIFT-BREAK it\n");
         return;
@@ -68,6 +79,7 @@ static void cmd_load(const char *a) {
 }
 
 static void cmd_mount(const char *a) {
+    if (menus_up()) return;
     int d = 0;
     if ((a[0] == '0' || a[0] == '1') && a[1] == ' ') {
         d = a[0] - '0';
@@ -81,12 +93,14 @@ static void cmd_mount(const char *a) {
 }
 
 static void cmd_eject(const char *a) {
+    if (menus_up()) return;
     const int d = a[0] == '1' ? 1 : 0;
     frank_disc_eject(d);
     printf("drive %d empty\n", d);
 }
 
 static void cmd_reset(const char *a) {
+    if (menus_up()) return;
     (void)a;
     input_release_all();
     main_reset();
@@ -107,6 +121,7 @@ static void cmd_stat(const char *a) {
 }
 
 static void cmd_files(const char *a) {
+    if (menus_up()) return;
     const int n = frank_disk_scan(*a ? a : g_frank_settings.dir);
     printf("%s: %d entries\n", g_frank_disk_dir, n);
     for (int i = 0; i < n; i++) {
@@ -116,6 +131,7 @@ static void cmd_files(const char *a) {
 }
 
 static void cmd_shot(const char *a) {
+    if (menus_up()) return;
     (void)a;
     g_frank_screenshot_pending = true;
     printf("screenshot on the next frame\n");
@@ -233,14 +249,6 @@ void frank_keyboard_poll(void) {
     input_poll();
 }
 
-static void run_window(void (*window)(void)) {
-    window();
-    input_release_all();
-    ui_key_flush();
-    audio_resume();
-    frame_start_us = time_us_64();
-}
-
 void frank_perf_tick(void) {
     static bool started;
     const uint64_t now = time_us_64();
@@ -254,8 +262,10 @@ void frank_perf_tick(void) {
     if (!started) {
         started = true;
         frank_settings_apply_live();
+        micro_ui_emulator_up();   /* the BBC's RAM, lent to the menus too */
+        mv_set_crt(g_frank_settings.crt, g_frank_settings.crt_strength);
         if (sd_card_ok) frank_disk_autoload();
-        if (g_frank_settings.autostart && frank_disc_name(0)) frank_disc_request_boot();
+        if (g_frank_settings.autostart && frank_disc_name(0) && welcome_start) frank_disc_request_boot();
         frank_watchdog_start(4000);
         frank_settings_boot_ok();
         audio_resume();
@@ -270,8 +280,8 @@ void frank_perf_tick(void) {
     main_console_poll();
     frank_prof_dump_if_done();
 
-    if (input_take_files_request()) run_window(ui_files_run);
-    if (input_take_settings_request()) run_window(ui_menu_run);
+    if (input_take_files_request()) micro_ui_menu(true), frame_start_us = time_us_64();
+    if (input_take_settings_request()) micro_ui_menu(false), frame_start_us = time_us_64();
 
     audio_pace(g_frank_settings.limit_speed != 0);
     frame_start_us = time_us_64();
@@ -322,13 +332,14 @@ int main(void) {
     mv_set_voffset(g_frank_settings.voffset);
     mv_set_fit(g_frank_settings.fit != 0);
     mv_set_monitor(g_frank_settings.monitor);
-    ui_gfx_init();
+    micro_ui_init();
     audio_init(g_frank_settings.audio, g_frank_settings.volume);
     input_init();
     printf("video: %s, sound: %s, PSRAM %u KB, SRAM free %u KB\n", mv_output_name(), audio_name(),
            (unsigned)(frank_psram_size() / 1024), (unsigned)(frank_sram_free() / 1024));
 
-    ui_shell_welcome(g_frank_clocks_reverted ? "CLOCK RESET: THE LAST START FAILED" : NULL);
+    welcome_start = micro_ui_welcome(g_frank_clocks_reverted ? "CLOCK RESET: THE LAST START FAILED" : NULL);
+    frank_settings_boot_ok();   /* the menus were up: the clock works */
 
     printf("starting b-em\n");
     _al_mangled_main(0, NULL);

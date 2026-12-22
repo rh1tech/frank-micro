@@ -41,6 +41,9 @@ typedef struct {
     int limit_speed;    /* 1: real speed, 0: as fast as it goes          */
     int autostart;      /* SHIFT-BREAK drive 0's disc at power-on (opt-in) */
     int cpu_mhz;        /* 0: the build's                     (next start) */
+    int crt;            /* the CRT look: 0 off, 1 scanlines, 2 the grille   */
+    int crt_strength;   /* how dark its lines, 0..10                       */
+    int welcome;        /* the welcome screen at power-on                  */
     char disk_a[128];   /* the discs mounted at power-on                 */
     char disk_b[128];
     char dir[160];      /* the file browser's directory                  */
