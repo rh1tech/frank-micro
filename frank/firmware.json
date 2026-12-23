@@ -17,36 +17,57 @@
     "en": {
       "excerpt": "A BBC Micro Model B or Master 128 with a disk browser for the SD card.",
       "summary": "A BBC Micro Model B or Master 128 with a disk browser for the SD card. Based on B-em.",
+      "history": "Acorn built it in 1981 for a BBC television course on computers, and it ended up in most British schools. Acorn went on to design the ARM processor, and the RP2350 that runs this firmware has two ARM cores.",
       "highlights": [
-        "BBC Model B and Master 128 emulation with switchable machine profile.",
-        "Disc image loading: .SSD, .DSD, .ADF, .ADL, .IMG from SD card.",
-        "HDMI 640×480 output; audio backends switchable between HDMI, I2S, and PWM.",
-        "PS/2 keyboard, NES/SNES pads, and optional USB HID/XInput support.",
-        "No PSRAM required; runs on stock RP2350 internal SRAM."
+        "Model B or Master 128.",
+        "Disk images .ssd, .dsd, .adf, .adl and .img.",
+        "The ROMs are built in; no PSRAM needed.",
+        "USB or PS/2 keyboard; NES, SNES and USB gamepads."
       ]
     },
     "ru": {
       "excerpt": "BBC Micro Model B или Master 128, диски выбираются прямо с SD-карты.",
       "summary": "BBC Micro Model B или Master 128, диски выбираются прямо с SD-карты. В основе B-em.",
+      "history": "Acorn сделала его в 1981 году для телекурса BBC о компьютерах, и он попал в большинство британских школ. Потом Acorn придумала процессор ARM — и в RP2350, на котором работает эта прошивка, как раз два ядра ARM.",
       "highlights": [
-        "Эмуляция BBC Model B и Master 128 с переключаемым профилем машины.",
-        "Загрузка дисковых образов .SSD, .DSD, .ADF, .ADL, .IMG с SD-карты.",
-        "Вывод HDMI 640×480; аудиовыход переключается между HDMI, I2S и PWM.",
-        "Поддержка PS/2-клавиатуры, NES/SNES-геймпадов и опционального USB HID/XInput.",
-        "PSRAM не требуется; работает на встроенной SRAM RP2350."
+        "Model B или Master 128.",
+        "Образы дисков .ssd, .dsd, .adf, .adl и .img.",
+        "ПЗУ уже внутри; PSRAM не нужна.",
+        "Клавиатура USB или PS/2; геймпады NES, SNES и USB."
       ]
     },
     "uk": {
       "excerpt": "BBC Micro Model B або Master 128, диски обирають просто з SD-картки.",
-      "summary": "BBC Micro Model B або Master 128, диски обирають просто з SD-картки. В основі B-em."
+      "summary": "BBC Micro Model B або Master 128, диски обирають просто з SD-картки. В основі B-em.",
+      "history": "Acorn створила його 1981 року для телекурсу BBC про комп’ютери, і він потрапив до більшості британських шкіл. Потім Acorn придумала процесор ARM — і в RP2350, на якому працює ця прошивка, саме два ядра ARM.",
+      "highlights": [
+        "Model B або Master 128.",
+        "Образи дисків .ssd, .dsd, .adf, .adl і .img.",
+        "ПЗП уже всередині; PSRAM не потрібна.",
+        "Клавіатура USB або PS/2; геймпади NES, SNES і USB."
+      ]
     },
     "be": {
       "excerpt": "BBC Micro Model B або Master 128, дыскі выбіраюць проста з SD-карткі.",
-      "summary": "BBC Micro Model B або Master 128, дыскі выбіраюць проста з SD-карткі. У аснове B-em."
+      "summary": "BBC Micro Model B або Master 128, дыскі выбіраюць проста з SD-карткі. У аснове B-em.",
+      "history": "Acorn зрабіла яго ў 1981 годзе для тэлекурса BBC пра камп’ютары, і ён трапіў у большасць брытанскіх школ. Потым Acorn прыдумала працэсар ARM — і ў RP2350, на якім працуе гэтая прашыўка, якраз два ядры ARM.",
+      "highlights": [
+        "Model B або Master 128.",
+        "Вобразы дыскаў .ssd, .dsd, .adf, .adl і .img.",
+        "ПЗУ ўжо ўнутры; PSRAM не патрэбная.",
+        "Клавіятура USB або PS/2; геймпады NES, SNES і USB."
+      ]
     },
     "de": {
       "excerpt": "Ein BBC Micro Model B oder Master 128; Disketten wählst du direkt auf der SD-Karte aus.",
-      "summary": "Ein BBC Micro Model B oder Master 128; Disketten wählst du direkt auf der SD-Karte aus. Basiert auf B-em."
+      "summary": "Ein BBC Micro Model B oder Master 128; Disketten wählst du direkt auf der SD-Karte aus. Basiert auf B-em.",
+      "history": "Acorn baute ihn 1981 für einen Computerkurs im Fernsehen der BBC, und er stand bald in den meisten britischen Schulen. Später entwickelte Acorn den ARM-Prozessor, und im RP2350, auf dem diese Firmware läuft, stecken zwei ARM-Kerne.",
+      "highlights": [
+        "Model B oder Master 128.",
+        "Disketten-Images .ssd, .dsd, .adf, .adl und .img.",
+        "Die ROMs sind eingebaut; PSRAM ist nicht nötig.",
+        "Tastatur über USB oder PS/2; NES-, SNES- und USB-Gamepads."
+      ]
     }
   },
   "screenshots": [
