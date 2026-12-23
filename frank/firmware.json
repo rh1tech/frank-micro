@@ -1,0 +1,73 @@
+{
+  "$schema": "https://raw.githubusercontent.com/rh1tech/frank-firmware/main/schema/firmware.schema.json",
+  "schema": 1,
+  "slug": "frank-micro",
+  "name": "frank-micro",
+  "category": "console",
+  "authors": [
+    "Mikhail Matveev",
+    "B-em"
+  ],
+  "psram": "none",
+  "audio": [
+    "PWM",
+    "I2S"
+  ],
+  "text": {
+    "en": {
+      "excerpt": "A BBC Micro Model B or Master 128 with a disk browser for the SD card.",
+      "summary": "A BBC Micro Model B or Master 128 with a disk browser for the SD card. Based on B-em.",
+      "highlights": [
+        "BBC Model B and Master 128 emulation with switchable machine profile.",
+        "Disc image loading: .SSD, .DSD, .ADF, .ADL, .IMG from SD card.",
+        "HDMI 640×480 output; audio backends switchable between HDMI, I2S, and PWM.",
+        "PS/2 keyboard, NES/SNES pads, and optional USB HID/XInput support.",
+        "No PSRAM required; runs on stock RP2350 internal SRAM."
+      ]
+    },
+    "ru": {
+      "excerpt": "BBC Micro Model B или Master 128, диски выбираются прямо с SD-карты.",
+      "summary": "BBC Micro Model B или Master 128, диски выбираются прямо с SD-карты. В основе B-em.",
+      "highlights": [
+        "Эмуляция BBC Model B и Master 128 с переключаемым профилем машины.",
+        "Загрузка дисковых образов .SSD, .DSD, .ADF, .ADL, .IMG с SD-карты.",
+        "Вывод HDMI 640×480; аудиовыход переключается между HDMI, I2S и PWM.",
+        "Поддержка PS/2-клавиатуры, NES/SNES-геймпадов и опционального USB HID/XInput.",
+        "PSRAM не требуется; работает на встроенной SRAM RP2350."
+      ]
+    },
+    "uk": {
+      "excerpt": "BBC Micro Model B або Master 128, диски обирають просто з SD-картки.",
+      "summary": "BBC Micro Model B або Master 128, диски обирають просто з SD-картки. В основі B-em."
+    },
+    "be": {
+      "excerpt": "BBC Micro Model B або Master 128, дыскі выбіраюць проста з SD-карткі.",
+      "summary": "BBC Micro Model B або Master 128, дыскі выбіраюць проста з SD-карткі. У аснове B-em."
+    },
+    "de": {
+      "excerpt": "Ein BBC Micro Model B oder Master 128; Disketten wählst du direkt auf der SD-Karte aus.",
+      "summary": "Ein BBC Micro Model B oder Master 128; Disketten wählst du direkt auf der SD-Karte aus. Basiert auf B-em."
+    }
+  },
+  "screenshots": [
+    "screens/screen2.jpg",
+    "screens/screen1.jpg",
+    "screens/screen3.jpg",
+    "screens/screen4.jpg"
+  ],
+  "entries": [
+    {
+      "id": "micro",
+      "title": "BBC Micro",
+      "description": "A BBC Micro Model B and Master 128 on B-em, with the OS, BASIC and DFS ROMs built in. Disc images stream from the SD card.",
+      "controls": "PS/2 or USB keyboard, NES/SNES/USB pad. F11: discs, F12: settings, Ctrl+Alt+Del: reset.",
+      "cover": "cover.png",
+      "coverCredit": {
+        "source": "[File:BBC_Micro_Front_Restored.jpg](https://commons.wikimedia.org/wiki/File:BBC_Micro_Front_Restored.jpg)",
+        "author": "BBC_Micro.jpeg: Stuart Brady derivative work: Ubcule (talk)",
+        "licence": "Public domain",
+        "notes": "BBC Micro Model B; BiRefNet cutout; Commons file: BBC Micro Front Restored.jpg"
+      }
+    }
+  ]
+}
