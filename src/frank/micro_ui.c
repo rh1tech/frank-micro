@@ -233,6 +233,7 @@ void micro_ui_need_roms(void) {
     frank_settings_boot_ok();   /* not the clocks' fault */
     printf("roms: waiting for them in " MICRO_ROMS_DIR "\n");
     for (uint32_t t = 0;; t++) {
+        frank_watchdog_feed();
         frank_console_poll(NULL, NULL);
         sleep_ms(20);
         if (t % 100 != 99) continue;
