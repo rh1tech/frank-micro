@@ -12,7 +12,7 @@ mkdir -p "$OUT"
 U=src/ui
 cc -O1 -g -Wall -Wno-unused-function -Itools/host -Isrc -I$U -I$U/fonts -Isrc/frank \
     tools/host_render.c $U/gfx.c $U/palette.c $U/fonts.c $U/pixfont.c $U/theme.c $U/ui_core.c \
-    $U/bbcinfo.c $U/browser_view.c $U/browser.c $U/settings_ui.c $U/ingame.c $U/welcome.c -lm -o "$OUT/host_render"
+    $U/bbcinfo.c $U/browser_view.c $U/browser.c $U/settings_ui.c $U/ingame.c $U/welcome.c $U/need_roms.c -lm -o "$OUT/host_render"
 "$OUT/host_render" "$OUT"
 [ -n "$FN_PIO" ] || true
 python3 - "$OUT" <<'PY'

@@ -22,6 +22,7 @@
 #include "ui/settings_ui.h"
 #include "ui/ui_core.h"
 #include "ui/welcome.h"
+#include "need_roms.h"
 
 /* ---- FatFs on stdio ---- */
 
@@ -185,6 +186,12 @@ int main(int argc, char **argv) {
     out_dir = argc > 1 ? argv[1] : ".";
     pio = getenv("FN_PIO") != NULL;
     ui_init();
+
+    static const step_t s_need[] = {{2, 0, "need_roms"}, {-1, 0, NULL}};
+    run(s_need);
+    static const char *const files[] = {"os12.rom - the OS 1.20, 16 KB", "basic2.rom - BASIC II, 16 KB", "dfs226.rom - Acorn 1770 DFS 2.26, 16 KB", NULL};
+    need_roms_draw("BBC Model B", "/micro/roms", files);
+    ui_hal_wait_vblank();   /* the frame that is saved: after the one that presents it */
 
     static const step_t s_welcome[] = {{30, 0, "welcome"}, {110, 0, "welcome_2"}, {190, 0, "welcome_3"},
                                        {270, 0, "welcome_4"}, {275, UI_BTN_A, NULL}, {-1, 0, NULL}};

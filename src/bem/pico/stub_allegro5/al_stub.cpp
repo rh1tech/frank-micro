@@ -285,7 +285,7 @@ struct config_kv {
 
 /* ── frank: two selectable model definitions (runtime switchable) ──────────
  * model_00 = BBC B with Acorn 1770 DFS, model_01 = BBC Master 128.
- * Both rely on the ROMs embedded in flash (embedded_roms.c). */
+ * Their ROMs come from the SD card (src/frank/micro_roms.c). */
 static const struct config_kv model_00_values[] = {   /* BBC B */
     {"name",     "BBC B w/1770 FDC"},
     {"fdc",      "acorn"},

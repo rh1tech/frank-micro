@@ -20,20 +20,24 @@
 
 #include "ff.h"
 #include "frank/platform.h"
+#include "frank/storage.h"
 #include "frank/video.h"
 #include "frank_disc.h"
 #include "frank_settings.h"
 #include "hardware/clocks.h"
 #include "hardware/structs/qmi.h"
+#include "pico/time.h"
 #include "mem.h"
 #include "micro_audio.h"
 #include "micro_input.h"
 #include "micro_mem.h"
+#include "micro_roms.h"
 #include "micro_video.h"
 #include "ui.h"
 #include "ui/browser.h"
 #include "ui/browser_view.h"
 #include "ui/ingame.h"
+#include "ui/need_roms.h"
 #include "ui/settings_ui.h"
 #include "ui/ui_core.h"
 #include "ui/welcome.h"
@@ -222,6 +226,19 @@ bool micro_ui_welcome(const char *notice) {
     const bool cut = welcome_run(&c);
     screen_off();
     return !cut;
+}
+
+void micro_ui_need_roms(void) {
+    if (screen_on()) need_roms_draw(S.model ? "BBC Master 128" : "BBC Model B", MICRO_ROMS_DIR, micro_roms_files(S.model));
+    frank_settings_boot_ok();   /* not the clocks' fault */
+    printf("roms: waiting for them in " MICRO_ROMS_DIR "\n");
+    for (uint32_t t = 0;; t++) {
+        frank_console_poll(NULL, NULL);
+        sleep_ms(20);
+        if (t % 100 != 99) continue;
+        f_unmount("");
+        if (frank_sd_mount() == FR_OK && (micro_roms_load(S.model) || micro_roms_load(!S.model))) frank_reboot_clean(false);
+    }
 }
 
 /* ---- over the BBC ---- */

@@ -34,6 +34,7 @@
 #include "hardware/clocks.h"
 #include "micro_input.h"
 #include "micro_mem.h"
+#include "micro_roms.h"
 #include "pico/stdlib.h"
 #include "ui.h"
 #include "micro_video.h"
@@ -325,6 +326,15 @@ int main(void) {
     } else {
         f_mkdir(MICRO_DIR);
         f_mkdir(MICRO_DISK_DIR);
+        f_mkdir(MICRO_ROMS_DIR);
+    }
+    /* the model's ROMs; without them the other model, if its are there */
+    bool roms_ok = sd_card_ok && micro_roms_load(g_frank_settings.model);
+    const char *notice = NULL;
+    if (sd_card_ok && !roms_ok && micro_roms_load(!g_frank_settings.model)) {
+        notice = g_frank_settings.model == FRANK_MODEL_MASTER ? "NO MASTER 128 ROMS: THE MODEL B" : "NO MODEL B ROMS: THE MASTER 128";
+        g_frank_settings.model = !g_frank_settings.model;
+        roms_ok = true;
     }
 
     /* the picture (core 1), the UI's colours, the sound, the inputs */
@@ -338,7 +348,8 @@ int main(void) {
     printf("video: %s, sound: %s, PSRAM %u KB, SRAM free %u KB\n", mv_output_name(), audio_name(),
            (unsigned)(frank_psram_size() / 1024), (unsigned)(frank_sram_free() / 1024));
 
-    welcome_start = micro_ui_welcome(g_frank_clocks_reverted ? "CLOCK RESET: THE LAST START FAILED" : NULL);
+    if (!roms_ok) micro_ui_need_roms();
+    welcome_start = micro_ui_welcome(g_frank_clocks_reverted ? "CLOCK RESET: THE LAST START FAILED" : notice);
     frank_settings_boot_ok();   /* the menus were up: the clock works */
 
     printf("starting b-em\n");

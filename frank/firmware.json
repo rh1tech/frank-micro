@@ -21,7 +21,7 @@
       "highlights": [
         "Model B or Master 128.",
         "Disk images .ssd, .dsd, .adf, .adl and .img.",
-        "The ROMs are built in; no PSRAM needed.",
+        "Reads the BBC's ROMs from the SD card; you supply them.",
         "USB or PS/2 keyboard; NES, SNES and USB gamepads."
       ]
     },
@@ -32,7 +32,7 @@
       "highlights": [
         "Model B или Master 128.",
         "Образы дисков .ssd, .dsd, .adf, .adl и .img.",
-        "ПЗУ уже внутри; PSRAM не нужна.",
+        "ПЗУ BBC читаются с SD-карты; их нужно добавить самому.",
         "Клавиатура USB или PS/2; геймпады NES, SNES и USB."
       ]
     },
@@ -43,7 +43,7 @@
       "highlights": [
         "Model B або Master 128.",
         "Образи дисків .ssd, .dsd, .adf, .adl і .img.",
-        "ПЗП уже всередині; PSRAM не потрібна.",
+        "ПЗП BBC читаються з SD-картки; їх треба додати самому.",
         "Клавіатура USB або PS/2; геймпади NES, SNES і USB."
       ]
     },
@@ -54,7 +54,7 @@
       "highlights": [
         "Model B або Master 128.",
         "Вобразы дыскаў .ssd, .dsd, .adf, .adl і .img.",
-        "ПЗУ ўжо ўнутры; PSRAM не патрэбная.",
+        "ПЗУ BBC чытаюцца з SD-карткі; іх трэба дадаць самому.",
         "Клавіятура USB або PS/2; геймпады NES, SNES і USB."
       ]
     },
@@ -65,7 +65,7 @@
       "highlights": [
         "Model B oder Master 128.",
         "Disketten-Images .ssd, .dsd, .adf, .adl und .img.",
-        "Die ROMs sind eingebaut; PSRAM ist nicht nötig.",
+        "Liest die ROMs des BBC von der SD-Karte; du musst sie selbst beisteuern.",
         "Tastatur über USB oder PS/2; NES-, SNES- und USB-Gamepads."
       ]
     }
@@ -80,7 +80,7 @@
     {
       "id": "micro",
       "title": "BBC Micro",
-      "description": "A BBC Micro Model B and Master 128 on B-em, with the OS, BASIC and DFS ROMs built in. Disc images stream from the SD card.",
+      "description": "A BBC Micro Model B and Master 128 on B-em. Disc images stream from the SD card, and the ROMs, which you supply, come from it too.",
       "controls": "PS/2 or USB keyboard, NES/SNES/USB pad. F11: discs, F12: settings, Ctrl+Alt+Del: reset.",
       "cover": "cover.png",
       "coverCredit": {

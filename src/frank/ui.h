@@ -32,6 +32,8 @@ void micro_ui_emulator_up(void);
 /* The welcome screen (when set; notice: a line in red or NULL). True: what
  * starts at power-on may start (no button cut it short). */
 bool micro_ui_welcome(const char *notice);
+/* The model's ROMs are not on the card: says which, and restarts once they are */
+void micro_ui_need_roms(void);
 /* Over the running BBC, between frames: the menu (F12), or the file browser
  * straight away (F11). Returns with the BBC running again. */
 void micro_ui_menu(bool files);

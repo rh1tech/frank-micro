@@ -18,7 +18,7 @@
 #endif
 
 #ifdef INCLUDE_ROMS
-#include "roms/roms.h"
+#include "micro_roms.h"   /* the SD card's */
 #endif
 
 uint8_t ram_fe30, ram_fe34;
@@ -108,12 +108,7 @@ void mem_dump(void) {
 
 #ifdef INCLUDE_ROMS
 const uint8_t *get_included_rom(const char *name) {
-    for(uint i=0; i<embedded_rom_count; i++) {
-        if (!strcmp(name, embedded_roms[i].name)) {
-            return embedded_roms[i].data;
-        }
-    }
-    return NULL;
+    return micro_rom(name);
 }
 #endif
 

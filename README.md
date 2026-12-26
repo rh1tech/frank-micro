@@ -10,8 +10,8 @@ video; sound over HDMI, an I2S DAC or PWM; PS/2 and USB keyboards, NES/SNES and 
 gamepads; disc images (`.SSD`, `.DSD`, `.ADF`, `.ADL`, `.IMG`) from the SD card.
 
 Based on [B-em](https://b-em.bbcmicro.com/) by Tom Walker, with the Raspberry Pi Pico port
-by [Graham Sanderson](https://github.com/kilograham/b-em). The BBC OS, BASIC, DFS and
-Master MOS ROMs are embedded in flash, so no ROM files are needed on the card.
+by [Graham Sanderson](https://github.com/kilograham/b-em). The BBC's ROMs are not part
+of the firmware: it reads them from the SD card (see [SD card](#sd-card)).
 
 > **Code heritage:** B-em provides the emulation core (6502/65C12, 6845 CRTC, Video ULA,
 > System/User VIA, 1770 FDC, SN76489 sound). Graham Sanderson's Pico fork contributes the
@@ -71,11 +71,22 @@ in the settings; a clock that fails to start falls back to the build's by itself
 ### SD card
 
 1. Format an SD card as FAT32 (or exFAT).
-2. Extract [`sdcard/micro.zip`](sdcard/micro.zip) to the card's root: it creates `micro/`
-   with `micro/disk/` (disc images), `micro/screenshot/` and `micro/roms/`.
+2. Put the ROMs in `micro/roms/`. They are not included here: use dumps of your own machine.
+
+   | File | What | Size | CRC32 |
+   |---|---|---|---|
+   | `os12.rom` | Model B: OS 1.20 | 16 KB | `3c14fc70` |
+   | `basic2.rom` | Model B: BASIC II | 16 KB | `79434781` |
+   | `dfs226.rom` | Model B: DFS 2.26 | 16 KB | `5ae33e94` |
+   | `mos320.rom` | Master 128: MOS 3.20, the whole 128 KB | 128 KB | `0cfad2ce` |
+
+   A card set up for an earlier version works as it is (`basic.rom`, `DFS226`, and the
+   Master's eight ROMs in `micro/roms/mos3.20/`). One machine's files are enough: with only
+   those there, that machine starts. The Master's ROMs take 128 KB, so it needs PSRAM.
 3. Copy disc images into `micro/disk/` (subdirectories are fine).
 
-Without a card the BBC still starts, to BASIC.
+Without the ROMs the firmware shows which files are missing, and starts when they are there.
+A board without PSRAM cannot show that screen: the names are on its serial console only.
 
 ### Keys
 
@@ -197,9 +208,8 @@ The frank-micro port and platform layer are licensed under the
 | reSID-fp (bundled with B-em; SID disabled in this build) | Dag Lem / VICE team | GPL-2.0 | `src/bem/resid-fp/` |
 | frank-sdk (board code and drivers; its third-party parts keep their licences) | Mikhail Matveev | MIT | `frank-sdk/` |
 
-> **ROMs:** the embedded BBC OS, BASIC, DFS and MOS ROM images are the copyright of their
-> respective owners (Acorn Computers and successors). They are included for emulation and
-> preservation use only.
+> **ROMs:** the BBC OS, BASIC, DFS and MOS ROMs are the copyright of their respective owners
+> (Acorn Computers and successors). They are not included.
 
 ## Acknowledgments
 

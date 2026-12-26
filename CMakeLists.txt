@@ -220,8 +220,6 @@ set(BBC_ENGINE
     ${BEM_DIR}/pico/audio/audio.c
     ${BEM_DIR}/pico/sector_read/sector_read.c
     ${BEM_DIR}/pico/stub_allegro5/al_stub.cpp
-    # embedded ROMs (Model B: os12, basic2, dfs226; Master 128: mos320)
-    ${BEM_DIR}/pico/roms/embedded_roms.c
 )
 
 # ── the frank port layer, on frank-sdk ───────────────────────────────────────
@@ -241,6 +239,9 @@ set(PICO_PORT
     # menu over the paused BBC, the settings; their screen the emulator's
     # SRAM (micro_mem.c)
     src/frank/micro_mem.c
+    # the ROMs, from the SD card
+    src/frank/micro_roms.c
+    src/ui/need_roms.c
     src/frank/micro_ui.c
     src/frank/ui_hal_pico.c
     src/ui/gfx.c
