@@ -29,6 +29,7 @@ extern void *frank_sram_malloc(size_t n);    /* frank-sdk's heap */
 static struct {
     uint8_t *p;
     size_t n;
+    size_t rows_n;   /* of it, for rows: less than n where its tail is PIO HDMI's tables, which has to be put aside too */
 } reg[MAX_REG];
 static int nreg;
 static uint8_t *rows[ROWS];                  /* read by the line interrupt */
@@ -42,17 +43,17 @@ void micro_mem_add(void *p, size_t n) {
     for (int i = 0; i < nreg; i++)
         if (reg[i].p == p) return;
     reg[nreg].p = p;
-    reg[nreg].n = n;
+    reg[nreg].n = reg[nreg].rows_n = n;
     nreg++;
 }
 
 void micro_mem_init(void) {
     size_t frames = 2u * 320u * 256u;
     if (!strcmp(frank_video_backend(), "pio")) {
-        frames -= SPARE;
-        spare = SCREEN[0] + frames;
+        spare = SCREEN[0] + frames - SPARE;
     }
     micro_mem_add(SCREEN[0], frames);
+    if (spare) reg[nreg - 1].rows_n -= SPARE;
     size_t m7;
     uint8_t *p7 = frank_mode7_pixels(&m7);
     micro_mem_add(p7, m7);
@@ -70,7 +71,7 @@ void *micro_mem_spare(size_t *n) {
 static bool build_rows(void) {
     int y = 0;
     for (int i = 0; i < nreg && y < ROWS; i++)
-        for (size_t o = 0; o + ROW <= reg[i].n && y < ROWS; o += ROW) rows[y++] = reg[i].p + o;
+        for (size_t o = 0; o + ROW <= reg[i].rows_n && y < ROWS; o += ROW) rows[y++] = reg[i].p + o;
     if (y < ROWS) {
         temp = frank_sram_malloc((size_t)(ROWS - y) * ROW);
         if (!temp) {

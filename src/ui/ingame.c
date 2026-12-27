@@ -16,7 +16,7 @@
 
 #include "ui_core.h"
 
-#define CARD_W 336
+#define CARD_W (text_is_crisp() ? 400 : 336)   /* composite's letters are wider */
 #define CARD_X ((640 - CARD_W) / 2)
 #define ITEM_H 30
 
@@ -78,7 +78,7 @@ static void draw_card(int sel) {
     memcpy(ui_back, ui_bg, GFX_W * GFX_H);
     gfx_target(ui_back);
     const int h = card_h(), y0 = (480 - h) / 2;
-    gfx_shadow(CARD_X, y0 + 8, CARD_W, h, 2, 16, 12, RAMP_SHADOW);
+    if (ui_hal_shadow()) gfx_shadow(CARD_X, y0 + 8, CARD_W, h, 2, 16, 12, RAMP_SHADOW);
     gfx_fill(CARD_X, y0, CARD_W, h, C_BG);
     gfx_fill(CARD_X, y0, CARD_W, 60, C_BAR);   /* the page's blue band */
     pix_draw_xy(GFX_W / 2 - pix_width("PAUSED", 3) / 2, y0 + 10, "PAUSED", 3, 4, C_ACCENT, NULL, -1);
