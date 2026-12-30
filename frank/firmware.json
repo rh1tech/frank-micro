@@ -8,7 +8,7 @@
     "Mikhail Matveev",
     "B-em"
   ],
-  "psram": "none",
+  "psram": "optional",
   "audio": [
     "PWM",
     "I2S"
